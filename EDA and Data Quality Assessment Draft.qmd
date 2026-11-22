@@ -113,7 +113,7 @@ completions |>
 
 # 5. Distribution and potential unusual observations
 
-A distribution plot and boxplot provide a complementary view of the data and help flag unusually high or low observations for review. These observations are not automatically removed; their context in the time-series plot should be considered.
+A distribution plot and boxplot provide a complementary view of the data and help flag unusually high or low observations for review. These observations are not automatically removed.
 
 
 ```{r}
@@ -140,7 +140,7 @@ completions |>
 
 # 6. Preprocessing assessment: transformation and differencing
 
-Trend, seasonality, and variability are reviewed to determine whether a transformation or differencing may be needed for ARIMA modeling. The Guerrero method estimates a Box-Cox transformation parameter. Unit-root tests provide a diagnostic indication of regular and seasonal differencing; these outputs are considered alongside the plots rather than used mechanically.
+Trend, seasonality, and variability are reviewed to determine whether a transformation or differencing may be needed for ARIMA modeling. The Guerrero method estimates a Box-Cox transformation parameter.
 
 
 ```{r}
@@ -151,7 +151,7 @@ lambda <- completions |>
 lambda
 
 
-# Diagnose whether seasonal differencing may be needed (monthly period = 12)
+# Diagnose whether seasonal differencing may be needed
 completions |>
   features(Completions, unitroot_nsdiffs)
 
