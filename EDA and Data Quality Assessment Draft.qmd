@@ -1,0 +1,187 @@
+---
+title: "Exploratory Data Analysis and Data Quality Assessment: U.S. Multifamily Housing Completions"
+author: "Jameel Saccoh"
+format: 
+    pdf:
+        geometry: "top=1in, bottom=1in, left=0.75in, right=0.75in"
+---
+
+# 1. Load packages and dataset
+
+```{r}
+# Packages used for time-series exploration and data quality checks
+library(tidyverse)
+library(fpp3)
+library(gt)
+```
+
+```{r}
+
+# Import and prepare the date and measurement columns
+completions_raw <- read_csv("COMPU5MUNSA.csv", show_col_types = FALSE) |>
+  rename(
+    Month = observation_date,
+    Completions = COMPU5MUNSA
+  ) |>
+  mutate(
+    Month = yearmonth(Month),
+    Completions = as.numeric(Completions)
+  )
+
+# Convert to a monthly tsibble for time-series analysis
+completions <- completions_raw |>
+  as_tsibble(index = Month)
+
+completions
+```
+
+
+# 2. Initial data quality assessment
+
+This section checks the time span, monthly frequency, missing observations, duplicate months, and descriptive statistics before plotting or modeling.
+
+
+```{r}
+# Time span and frequency
+interval(completions)
+range(completions$Month)
+
+# Missing values and duplicate month records
+completions |>
+  summarise(Missing_Completions = sum(is.na(Completions)))
+completions_raw |>
+  count(Month) |>
+  filter(n > 1)
+
+# Descriptive statistics for the completion series
+completions |>
+  summarise(
+    Observations = n(),
+    Minimum = min(Completions, na.rm = TRUE),
+    Q1 = quantile(Completions, 0.25, na.rm = TRUE),
+    Median = median(Completions, na.rm = TRUE),
+    Mean = mean(Completions, na.rm = TRUE),
+    Q3 = quantile(Completions, 0.75, na.rm = TRUE),
+    Maximum = max(Completions, na.rm = TRUE),
+    SD = sd(Completions, na.rm = TRUE)
+  ) |>
+  gt() |>
+  tab_header(title = "Descriptive Statistics: Monthly Completions")
+```
+
+
+# 3. Explore the overall time-series pattern
+
+The time-series plot is used to identify long-term trend, turning points, changing variability, and unusual peaks or declines.
+
+
+```{r}
+# Plot the full monthly series
+completions |>
+  autoplot(Completions) +
+  labs(
+    title = "U.S. Multifamily Housing Completions",
+    x = "Month",
+    y = "Completions (thousands of units)"
+  )
+```
+
+
+# 4. Explore seasonality
+
+Because the series is monthly and not seasonally adjusted, seasonal plots are used to inspect recurring patterns within the calendar year.
+
+
+```{r}
+# Compare monthly seasonal patterns across years
+completions |>
+  gg_season(Completions, period = "year") +
+  labs(
+    title = "Monthly Seasonality in Multifamily Completions",
+    y = "Completions (thousands of units)"
+  )
+
+# Compare the monthly subseries and month-level variation
+completions |>
+  gg_subseries(Completions) +
+  labs(
+    title = "Seasonal Subseries Plot",
+    y = "Completions (thousands of units)"
+  )
+```
+
+
+# 5. Distribution and potential unusual observations
+
+A distribution plot and boxplot provide a complementary view of the data and help flag unusually high or low observations for review. These observations are not automatically removed; their context in the time-series plot should be considered.
+
+
+```{r}
+# Distribution of monthly completion values
+completions |>
+  ggplot(aes(x = Completions)) +
+  geom_histogram(bins = 30) +
+  labs(
+    title = "Distribution of Monthly Multifamily Completions",
+    x = "Completions (thousands of units)",
+    y = "Frequency"
+  )
+
+# Boxplot to flag potential extreme values for investigation
+completions |>
+  ggplot(aes(y = Completions)) +
+  geom_boxplot() +
+  labs(
+    title = "Boxplot of Monthly Multifamily Completions",
+    y = "Completions (thousands of units)"
+  )
+```
+
+
+# 6. Preprocessing assessment: transformation and differencing
+
+Trend, seasonality, and variability are reviewed to determine whether a transformation or differencing may be needed for ARIMA modeling. The Guerrero method estimates a Box-Cox transformation parameter. Unit-root tests provide a diagnostic indication of regular and seasonal differencing; these outputs are considered alongside the plots rather than used mechanically.
+
+
+```{r}
+# Estimate Box-Cox lambda with Guerrero's method
+lambda <- completions |>
+  features(Completions, guerrero) |>
+  pull(lambda_guerrero)
+lambda
+
+
+# Diagnose whether seasonal differencing may be needed (monthly period = 12)
+completions |>
+  features(Completions, unitroot_nsdiffs)
+
+# After seasonal differencing, diagnose regular differencing
+completions |>
+  mutate(Seasonal_Diff = difference(box_cox(Completions, lambda), 12)) |>
+  features(Seasonal_Diff, unitroot_ndiffs)
+```
+
+
+```{r}
+# ACF and PACF of the Box-Cox transformed series
+completions |>
+  gg_tsdisplay(box_cox(Completions, lambda), plot_type = "partial", lag = 36)
+
+# ACF and PACF after seasonal differencing (lag 12)
+completions |>
+  gg_tsdisplay(
+    difference(box_cox(Completions, lambda), 12),
+    plot_type = "partial",
+    lag = 36
+  )
+# ACF and PACF after seasonal and regular differencing
+completions |>
+  gg_tsdisplay(
+    difference(box_cox(Completions, lambda), 12) |> difference(),
+    plot_type = "partial",
+    lag = 36
+  )
+```
+
+
+
