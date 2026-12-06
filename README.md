@@ -9,7 +9,7 @@ This project answers it. We forecast monthly multifamily completions for the nat
 ---
 The answer
 National completions bottom out around June 2027 at about 403,600 units a year, 34% below 2024. After that, the 2025 and 2026 starts begin to deliver, and completions recover only modestly, to about 428,100 units over November 2027 through October 2028.
-![National multifamily completions forecast](figures/forecast.png)
+![National multifamily completions forecast](forecast.png)
 Series	2024 total	Month of low	12-month total at low	Change from 2024
 United States	609.0	June 2027	403.6	−33.7%
 South	291.8	May 2027	167.6	−42.6%
