@@ -93,9 +93,11 @@ All series are monthly, not seasonally adjusted, in thousands of units, from the
 | `Team10_Final_Analysis.qmd` | Complete, reproducible analysis in R/fpp3 (data checks, EDA, models, evaluation, forecast) |
 | `Team10_Final_Analysis.pdf` | Rendered output of the analysis |
 | `team10_data.csv` | Frozen data, November 18, 2026 release |
-| `Team10_Data_Story.pptx` | Executive data story presentation |
-| `Team10_Written_Report.docx` | Written report |
-| `figures/` | Charts used in this README |
+| `Team 10 Presentation (Slides).pptx` | Executive data story presentation (Module 6) |
+| `Team10_Written_Report.pdf` | Final written report (Module 7) |
+| `forecast.png` | Forecast chart used in this README |
+| `EDA and Data Quality Assessment Draft.qmd` / `.pdf` | Module 4 EDA draft |
+| `Team_10_Module_5_Data_Story_Draft.pdf` | Module 5 data story draft (earlier model; numbers differ from the final) |
 
 ## Reproduce the analysis
 
